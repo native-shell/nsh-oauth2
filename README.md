@@ -132,7 +132,7 @@ nsh_oauth2::close_auth_session();
 ## Good to know
 
 - **Use PKCE and `state`.** A desktop app or a mobile app cannot keep a client secret, and any app can open a link of your scheme. Check `state` in every callback.
-- **The sign-in page must be `https:` (or `http:`), and the callback scheme must be your own.** A scheme is a letter followed by letters, digits, `+`, `-` or `.`, at most 64 bytes, given without `:`. Web and local-file schemes (`https`, `file`, `javascript`, ...) are refused.
+- **The sign-in page must be `https:` (or `http:`), and the callback scheme must be your own.** A scheme is a letter followed by letters, digits, `+`, `-` or `.`, at most 255 bytes (room for Google's reversed iOS client ID), given without `:`. Web and local-file schemes (`https`, `file`, `javascript`, ...) are refused.
 - **One sign-in at a time.** Starting a new session ends the earlier one with `null` (`Cancelled` in Rust).
 - **`ephemeral: true`** asks for a private session that shares no cookies with the user's browser, so the user signs in from scratch. iOS always honors it; on Android it depends on the browser; the desktops ignore it.
 - **On the desktops, a session can wait forever.** If the user closes the browser tab, your app is not told. Show a Cancel button that calls `closeAuthSession()`.
