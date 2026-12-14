@@ -9,8 +9,10 @@ use nsh_core::{element::codes, prelude::*};
 /// brings its callback back (the web, a terminal).
 pub const UNAVAILABLE: &str = codes::UNAVAILABLE;
 
-/// The most bytes of a callback scheme.
-pub const MAX_SCHEME_LEN: usize = 64;
+/// The most bytes of a callback scheme: room for long ones such as
+/// Google's for an iOS client, its client ID reversed
+/// (`com.googleusercontent.apps.123456789012-<32 characters>`, 72 bytes).
+pub const MAX_SCHEME_LEN: usize = 255;
 
 /// Schemes a callback never has: web addresses (a page redirects to them on
 /// its own, so they do not end a session) and schemes that run code or name
@@ -81,7 +83,8 @@ impl AuthSessionRequest {
         let scheme = &self.callback_scheme;
         if scheme.len() > MAX_SCHEME_LEN {
             return failed(format!(
-                "openAuthSession: a callback scheme has at most {MAX_SCHEME_LEN} bytes"
+                "openAuthSession: a callback scheme has at most {MAX_SCHEME_LEN} bytes (this one has {})",
+                scheme.len()
             ));
         }
         let mut chars = scheme.chars();
@@ -193,6 +196,12 @@ mod tests {
                 "{url} {scheme}"
             );
         }
+        let google = "com.googleusercontent.apps.123456789012-a1b2c3d4e5f6g7h8i9j0k1l2m3n4o5p6";
+        assert!(
+            AuthSessionRequest::new("https://example.com", google)
+                .check()
+                .is_ok()
+        );
         let long = "a".repeat(MAX_SCHEME_LEN + 1);
         assert!(
             AuthSessionRequest::new("https://example.com", long)
